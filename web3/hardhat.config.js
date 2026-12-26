@@ -1,75 +1,37 @@
-// require("@matterlabs/hardhat-zksync-solc");
-
-// /** @type import('hardhat/config').HardhatUserConfig */
-// module.exports = {
-//   zksolc: {
-//     version: "1.3.9",
-//     compilerSource: "binary",
-//     settings: {
-//       optimizer: {
-//         enabled: true,
-//       },
-//     },
-//   },
-//   networks: {
-//     zksync_testnet: {
-//       url: "https://zksync2-testnet.zksync.dev",
-//       ethNetwork: "goerli",
-//       chainId: 280,
-//       zksync: true,
-//     },
-//     zksync_mainnet: {
-//       url: "https://zksync2-mainnet.zksync.io/",
-//       ethNetwork: "mainnet",
-//       chainId: 324,
-//       zksync: true,
-//     },
-//   },
-//   paths: {
-//     artifacts: "./artifacts-zk",
-//     cache: "./cache-zk",
-//     sources: "./contracts",
-//     tests: "./test",
-//   },
-//   solidity: {
-//     version: "0.8.17",
-//     defaultNetwork: "sepolia",
-//     networks:{
-//       hardhat: {},
-//       sepolia: {
-//         url: "https://base-sepolia-testnet.rpc.thirdweb.com/d391b93f5f62d9c15f67142e43841acc",
-//         accounts: [`0x${process.env.PRIVATE_KEY}`],
-//       }
-//     },
-//     settings: {
-//       optimizer: {
-//         enabled: true,
-//         runs: 200,
-//       },
-//     },
-//   },
-// };
-
-/** @type import('hardhat/config').HardhatUserConfig */
 require("dotenv").config();
 require("@nomicfoundation/hardhat-toolbox");
 
+const { SEPOLIA_RPC_URL, PRIVATE_KEY } = process.env;
+
+/** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  defaultNetwork: "sepolia",
+  defaultNetwork: "hardhat",
   solidity: {
-    version: "0.8.9",
+    version: "0.8.20",
     settings: {
       optimizer: {
         enabled: true,
         runs: 200,
       },
+      viaIR: true,
     },
   },
   networks: {
-    hardhat: {},
-    sepolia: {
-      url: "https://sepolia.rpc.thirdweb.com",
-      accounts: [`0x${process.env.PRIVATE_KEY}`],
+    hardhat: {
+      chainId: 31337,
     },
+    localhost: {
+      url: "http://127.0.0.1:8545",
+      chainId: 31337,
+    },
+    ...(SEPOLIA_RPC_URL && PRIVATE_KEY
+      ? {
+          sepolia: {
+            url: SEPOLIA_RPC_URL,
+            accounts: [PRIVATE_KEY.startsWith("0x") ? PRIVATE_KEY : `0x${PRIVATE_KEY}`],
+            chainId: 11155111,
+          },
+        }
+      : {}),
   },
 };

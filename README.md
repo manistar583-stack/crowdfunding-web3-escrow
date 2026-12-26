@@ -1,179 +1,69 @@
-# Blockchain-based Crowdfunding Platform
+# Crowdfunding Platform Using Blockchain (3D Web3 + IPFS)
 
-## Live Demo 🚀  
-Experience the platform live: [Click Here](https://crowd-funding-web3-peach.vercel.app/)  
+A decentralized escrow-based crowdfunding platform built with **Solidity**, **Ethereum (Sepolia Testnet)**, **IPFS**, **React**, **Web3.js**, and **Three.js**.
 
-## Video Demonstration 🎥  
-Watch the walkthrough on YouTube: [Watch Now](https://youtu.be/BIAFDCIf9vM?si=6tQbxvtNBKV8h4Ef)  
+## Live Deployment & Smart Contract
+- **Live Web App (Netlify):** https://crowdfunding-web3-escrow.netlify.app/
+- **Verified Sepolia Contract:** [`0x1997e9e32f65360aa39AcC5234AA27501E2F3d98`](https://sepolia.etherscan.io/address/0x1997e9e32f65360aa39AcC5234AA27501E2F3d98) (Ethereum Sepolia Testnet, Chain ID `11155111`)
 
+## Key Features
+- **Solidity Escrow Smart Contract (`web3/contracts/CrowdFunding.sol`)**
+  - Holds contributed ETH safely inside contract escrow until the campaign deadline.
+  - Enforces `msg.sender` as immutable creator, positive funding goals, and future deadlines.
+  - **Withdrawals (`withdrawFunds`):** Creator withdraws 100% of collected ETH only after the deadline passes and the funding target is met.
+  - **Refunds (`claimRefund`):** Backers claim full refunds directly from the contract if the target is missed by the deadline.
+  - Reentrancy guard (`nonReentrant`), Checks-Effects-Interactions (CEI) pattern, and on-chain events.
+- **IPFS Storage (`client/src/services/ipfs.js`)**
+  - Supports **Pinata JWT** (env var or in-browser localStorage key), **local Kubo IPFS**, preset photorealistic cover images, and manual `ipfs://` CIDs / URLs.
+  - Stores descriptions, cover images, and supporting documents referenced through content identifiers (CIDs).
+- **Interactive 3D Forest-Dark UI (`client/`)**
+  - Built with **React 18**, **Vite 5**, **Tailwind CSS**, and **Three.js** (3D orbiting metallic-lime coin hero, floating glass badges, constellation node background, 3D tilt cards).
+  - **Web3.js v4** + **MetaMask** (EIP-1193 & EIP-6963 multi-wallet detection, live network/balance sync, error handling, mobile deep link).
+  - Built-in **Testnet Testing Hub**: network switcher (`Sepolia` / `Local Hardhat`), free Sepolia faucet links, **1-click Deploy Contract via MetaMask**, on-chain bytecode verifier (`eth_getCode`), and **Seed 4 Sample Campaigns**.
+  - Working search (`/` shortcut), sort tabs, abstract categories, direct-link safe campaign details, creator withdraw panel, backer refund panel, and **My Campaigns / My Contributions** tabs.
 
-## Table of Contents
+## Project Structure
+```text
+crowdfunding-web3-escrow/
+├── .github/workflows/deploy.yml     # GitHub Pages auto-deploy workflow
+├── netlify.toml                     # Netlify production build config
+├── web3/
+│   ├── contracts/CrowdFunding.sol   # Escrow smart contract (Solidity 0.8.20)
+│   ├── scripts/deploy.js            # Deploys contract & syncs ABI/bytecode/address
+│   ├── scripts/seed.js              # Seeds 4 sample campaigns on local Hardhat
+│   ├── test/CrowdFunding.test.js    # Hardhat unit tests (6/6 passing)
+│   └── hardhat.config.js
+└── client/
+    ├── public/images/               # 4 photorealistic campaign cover images
+    ├── src/config/network.js        # Sepolia (11155111) & Hardhat (31337) config
+    ├── src/contracts/CrowdFunding.json
+    ├── src/services/ipfs.js         # Pinata / local IPFS upload & CID resolver
+    ├── src/context/index.jsx        # Web3.js v4 state, MetaMask sync, 1-click deploy
+    ├── src/components/              # Sidebar, Navbar, HeroCanvas3D, BlockchainScene, TestnetModal, FundCard
+    └── src/pages/                   # Home, CreateCampaign, CampaignDetails, Profile
+```
 
-- [Project Overview]
-- [Technologies Used]
-- [Features]
-- [Installation]
-- [Usage]
-- [Smart Contract Design]
-- [How Blockchain Enhances Crowdfunding]
-- [Security Features]
+## Run Locally (Hardhat + Vite)
+```bash
+# 1. Run smart contract tests
+cd web3 && npm install && npm test
 
----
+# 2. Start local Ethereum node (Terminal 1)
+cd web3 && npm run node
 
-## Project Overview
+# 3. Deploy & seed 4 sample campaigns (Terminal 2)
+cd web3 && npm run deploy:local && npx hardhat run scripts/seed.js --network localhost
 
-### What is Crowd Funding?
+# 4. Run frontend (Terminal 3)
+cd client && cp .env.example .env.local
+# set VITE_CHAIN_ID=31337 in client/.env.local
+npm install && npm run dev
+```
 
-Crowd funding refers to the process of raising funds for a specific cause or project from a large number of people, typically via an online platform. These platforms allow individuals to contribute small amounts toward a common goal. However, most existing platforms are centralized, which can sometimes lead to issues with trust, transparency, and high fees.
+## Security & Dependability
+As noted in the project abstract, overall dependability relies on secure contract code, safe wallet usage, network availability, and truthful information from campaign creators. Never commit `.env`, `.env.local`, or private keys.
 
-### Introduction to the Project
-
-This project uses blockchain technology to build a decentralized crowd funding platform. By leveraging Ethereum blockchain and smart contracts, we provide a more transparent, secure, and decentralized way to raise funds. The project allows campaign creators to post campaigns and receive donations in Ether (ETH) directly, while ensuring that all transactions are immutable and transparent.
-
-## Problems with Current Crowdfunding Platforms
-
-The major problems we wanted to solve with our platform are:
-
-### 1. **Security**
-As the funds become larger, they need to be heavily secured. Although stringent measures such as symmetric encryption are in place to make e-payments safe, they are still vulnerable to hacking. **Blockchain** — which has never been compromised yet — can provide that level of security. 
-
-<!-- ![Blockchain Security](https://img.shields.io/badge/-Security-05122A?style=flat&logo=security) -->
-
-### 2. **Transparency and Anti-Fraud**
-We have seen, and continue to see, a lot of crowdfunding scams happening. There is no way to see where the funds are being used. We wanted to make the entire flow of funds transparent at every stage, so there is no possibility of the money being misused. 
-
-<!-- ![Transparency](https://img.shields.io/badge/-Transparency-05122A?style=flat&logo=Transparency) -->
-
-### 3. **Global Contribution**
-Some platforms are country-specific, making it difficult for people from other countries to contribute to various campaigns. Using blockchain, anyone in the world can contribute to the campaign. Transactions are quick and convenient.
-
-<!-- ![Global Contribution](https://img.shields.io/badge/-Global_Contribution-05122A?style=flat&logo=globe) -->
-
----
-
-## Technologies Used
-
-- **Frontend**: 
-  - **React** for building the user interface.
-  - **Vite** for faster, optimized development builds and integration with **Thirdweb** for blockchain interactions.
-- **Blockchain**: Ethereum (Sapolia Testnet for testing).
-- **Smart Contracts**: Written in **Solidity** to handle campaign creation, donations, and fund distribution.
-- **Crypto**: **Ether (ETH)** as the native cryptocurrency for transactions.
-- **Database**: **IPFS (InterPlanetary File System)** for storing campaign data and media files in a decentralized manner.
-- **Deployment**: **Thirdweb** for deploying smart contracts and handling web3 integrations.
-
----
-
-## Features
-
-### 1. **Campaign Creation**
-   - Users can create campaigns by specifying:
-     - Title, description, funding goal, and deadline.
-     - Media files (images/videos) uploaded via IPFS for decentralized storage.
-   - Campaign details are stored and managed via smart contracts on the Ethereum blockchain, ensuring transparency and security.
-
-### 2. **Donation System**
-   - Users can donate **ETH** to support campaigns.
-   - Donations are automatically recorded on the blockchain for traceability.
-   - Contributors receive immediate confirmation of their donations through the frontend interface.
-
-### 3. **Smart Contract Integration**
-   - Smart contracts, written in **Solidity**, automatically manage funds:
-     - Campaigns only receive funds if the goal is met by the deadline.
-     - If the goal is not reached, donors can be refunded automatically.
-   - The smart contract ensures that there is no possibility of misuse of funds.
-
-### 4. **Transparency and Trust**
-   - Every donation is recorded on the **Ethereum blockchain**.
-   - Campaign progress, donations, and updates are available in real-time for all users.
-   - Campaign details, including media files, are stored on **IPFS**, ensuring data integrity and transparency.
-
-### 5. **Real-time Tracking**
-   - The platform allows users to track the amount raised in real-time, with automatic updates.
-   - Campaign owners can post updates to backers directly on the platform.
-
-### 6. **Security Features**
-   - The **Ethereum blockchain** ensures that all transactions are secure, transparent, and immutable.
-   - Smart contracts control fund distribution automatically, reducing human errors or manipulation.
-
-### 7. **Low Fees**
-   - Using **Ethereum** ensures low fees, compared to traditional crowdfunding platforms.
-
----
-
-## Installation
-
-### Prerequisites
-
-Before setting up the project, ensure the following are installed:
-
-- **Metamask** (browser extension for interacting with Ethereum blockchain)
-- **Thirdweb** (for deploying smart contracts and frontend integration)
-- **npm** (Node Package Manager)
-- **Vite** (for building the frontend)
-
-### Setup Steps
-
-1. Clone the repository:
-
-  ```bash
-  git clone https://github.com/yash-sojitra-20/CrowdFunding-web3.git
-  cd CrowdFunding-web3
-  npm install
-  ```
-
-3. Install dependencies :
-
-  ```bash
-  cd client
-  npm install
-  ```
-
-3. Start the Frontend
-
-  ```bash
-  npm run dev
-  ```
-
-4. Open your browser and go to http://localhost:5173 to interact with the platform.
-
----
-
-## Usage
-
-1. **Create a Campaign**:
-   - After connecting your Ethereum wallet via **Metamask**, you can create a new crowdfunding campaign.
-   - Provide the campaign title, description, funding goal, and campaign deadline.
-   - Upload media (images, videos) to be stored on **IPFS**.
-
-2. **Donate to a Campaign**:
-   - Browse through active campaigns and contribute ETH to the campaigns you support.
-   - Your donations are securely recorded on the Ethereum blockchain, providing full transparency.
-
-3. **Track Campaign Progress**:
-   - Campaign creators and contributors can view real-time updates about donations and the overall campaign status.
-
----
-
-## How Blockchain Enhances Crowdfunding
-
-Blockchain technology provides several significant advantages over traditional crowdfunding models:
-
-1. **Decentralization**: The platform is fully decentralized, and there is no central authority controlling the funds.
-2. **Transparency**: Every donation is publicly recorded on the Ethereum blockchain, making the platform fully transparent.
-3. **Security**: Ethereum’s blockchain and cryptographic properties ensure that all funds are secure from manipulation or fraud.
-4. **Immutability**: Once data is recorded on the blockchain, it is permanent and cannot be altered.
-
----
-
-## Contributing
-
-We welcome contributions to this project! If you’d like to improve the code, please follow the steps below:
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-name`).
-3. Commit your changes (`git commit -am 'Add new feature'`).
-4. Push your changes to the branch (`git push origin feature-name`).
-5. Create a pull request.
-
----
+## References
+1. V. Buterin, *Ethereum: A Next-Generation Smart Contract and Decentralized Application Platform*, 2014.
+2. J. Benet, *IPFS—Content Addressed, Versioned, P2P File System*, arXiv:1407.3561, 2014.
+3. E. Mollick, *The Dynamics of Crowdfunding: An Exploratory Study*, Journal of Business Venturing, vol. 29, no. 1, pp. 1–16, 2014.

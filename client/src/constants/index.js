@@ -1,37 +1,45 @@
-import { createCampaign, dashboard, logout, payment, profile, withdraw } from '../assets';
+import { createCampaign, dashboard, logout, payment, profile } from "../assets";
+
+export const CAMPAIGN_CATEGORIES = [
+  "Community Projects",
+  "Student Ventures",
+  "Social Causes",
+  "Creative Work",
+  "Early-Stage Ideas",
+  "Education",
+  "Other",
+];
 
 export const navlinks = [
   {
-    name: 'dashboard',
+    name: "dashboard",
+    label: "All Campaigns",
     imgUrl: dashboard,
-    link: '/',
+    link: "/",
   },
   {
-    name: 'campaign',
+    name: "campaign",
+    label: "Create Campaign",
     imgUrl: createCampaign,
-    link: '/create-campaign',
+    link: "/create-campaign",
   },
   {
-    name: 'payment',
+    name: "contributions",
+    label: "My Contributions",
     imgUrl: payment,
-    link: '/',
-    disabled: true,
+    link: "/profile?tab=backed",
   },
   {
-    name: 'withdraw',
-    imgUrl: withdraw,
-    link: '/',
-    disabled: true,
-  },
-  {
-    name: 'profile',
+    name: "profile",
+    label: "My Campaigns",
     imgUrl: profile,
-    link: '/profile',
+    link: "/profile",
   },
   {
-    name: 'logout',
+    name: "logout",
+    label: "Disconnect Wallet",
     imgUrl: logout,
-    link: '/',
-    disabled: true,
+    link: "/",
+    isAction: true,
   },
 ];

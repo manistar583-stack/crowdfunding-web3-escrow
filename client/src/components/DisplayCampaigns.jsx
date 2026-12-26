@@ -1,44 +1,61 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { v4 as uuidv4 } from "uuid";
-import FundCard from './FundCard';
-import { loader } from '../assets';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import FundCard from "./FundCard";
+import { loader } from "../assets";
 
-//custom component to display campaigns with diff titles & info
-const DisplayCampaigns = ({ title, isLoading, campaigns }) => {
+const DisplayCampaigns = ({
+  title,
+  hideHeader = false,
+  isLoading,
+  campaigns,
+  emptyMessage = "No campaigns found.",
+  error = "",
+}) => {
   const navigate = useNavigate();
 
-    //function to navigate to campaign details page
   const handleNavigate = (campaign) => {
-    navigate(`/campaign-details/${campaign.title}`, { state: campaign })
-  }
-  
+    navigate(`/campaign-details/${campaign.pId}`, { state: campaign });
+  };
+
   return (
     <div>
-      <h1 className="font-epilogue font-semibold text-[18px] text-white text-left">{title} ({campaigns.length})</h1>
+      {!hideHeader && (
+        <h1 className="font-display font-bold text-[22px] text-[#f3f5ef] text-left mb-5">
+          {title} ({campaigns.length})
+        </h1>
+      )}
 
-      <div className="flex flex-wrap mt-[20px] gap-[26px]">
-        {/* custom loading dispaly */}
-        {isLoading && (
-          <img src={loader} alt="loader" className="w-[100px] h-[100px] object-contain" />
-        )}
+      {error && (
+        <div className="mb-5 rounded-[14px] border border-red-400/35 bg-red-500/10 p-4 text-sm text-red-200">
+          {error}
+        </div>
+      )}
 
-        {!isLoading && campaigns.length === 0 && (
-          <p className="font-epilogue font-semibold text-[14px] leading-[30px] text-[#818183]">
-            You have not created any campigns yet
-          </p>
-        )}
+      {isLoading && (
+        <div className="w-full flex justify-center py-12">
+          <img src={loader} alt="loading" className="w-[70px] h-[70px] object-contain" />
+        </div>
+      )}
 
-        {/* map thru cards */}
-        {!isLoading && campaigns.length > 0 && campaigns.map((campaign) => <FundCard 
-          key={uuidv4()}
-            //passing as props to FundCard component
-          {...campaign}
-          handleClick={() => handleNavigate(campaign)}
-        />)}
-      </div>
+      {!isLoading && !error && campaigns.length === 0 && (
+        <div className="rounded-[20px] bg-[#121e18] border border-[rgba(226,239,226,0.09)] p-10 text-center">
+          <p className="text-[14.5px] text-[#91a096]">{emptyMessage}</p>
+        </div>
+      )}
+
+      {!isLoading && campaigns.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {campaigns.map((campaign) => (
+            <FundCard
+              key={campaign.pId}
+              {...campaign}
+              handleClick={() => handleNavigate(campaign)}
+            />
+          ))}
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default DisplayCampaigns
+export default DisplayCampaigns;
